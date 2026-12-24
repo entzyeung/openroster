@@ -2,7 +2,7 @@
 
 A web app that writes nurse rosters for a ward. Tick who is working, choose 1, 2 or 4 weeks, and it makes a full roster that keeps your rules. Then change anything by hand: it shows straight away if a rule breaks, and who could swap.
 
-In English and Traditional Chinese. **It currently supports the UK and Hong Kong only.**
+In English and Traditional Chinese. **It currently supports the UK and Hong Kong only.** [Help us add your country](#help-add-your-country).
 
 - **You know coding:** host it yourself with the steps below. It runs on Cloudflare's free plan, and the data stays in your own account.
 - **You don't code, but want a taste:** [sign up for a free trial](https://roster.entzai.com/welcome/) ([中文](https://roster.entzai.com/welcome/zh)). Space is limited.
@@ -21,6 +21,13 @@ In English and Traditional Chinese. **It currently supports the UK and Hong Kong
 - **Sick calls:** who can cover without breaking a rule, best choice first
 
 Grades, shifts, hours, leave and holidays start with common UK or Hong Kong values. Check them against your own hospital's rules; every one can be changed in the app.
+
+## Help add your country
+
+Japan, the USA, Australia, or wherever your ward is: people who can fit OpenRoster to their own region are very welcome.
+
+- **You don't code:** [tell us how wards work where you are](CONTRIBUTING.md#you-dont-code): grades, shifts, hours, rest rules and public holidays.
+- **You code:** [the guide](CONTRIBUTING.md#you-code) goes through every file a new region needs.
 
 ## Run it on your computer
 
