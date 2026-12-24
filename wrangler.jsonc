@@ -1,0 +1,13 @@
+{
+  // Settings for this computer. Going online writes wrangler.deploy.json, with the real database id and address.
+  "name": "ward-roster",
+  "main": "01_backend/src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./02_frontend", "binding": "ASSETS", "run_worker_first": ["/api/*", "/", "/welcome", "/welcome/", "/welcome/zh"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ward-roster", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "01_backend/database/migrations" }
+  ],
+  // MAX_ACCOUNTS: how many wards. TRIALS "on": strangers can ask for a trial on the intro page. Anything else: that form is closed.
+  "vars": { "MAX_ACCOUNTS": "50", "TRIALS": "off" },
+  "observability": { "enabled": false }
+}

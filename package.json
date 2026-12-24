@@ -1,0 +1,21 @@
+{
+  "name": "openroster",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nurse rosters for a ward: Cloudflare Worker + D1, plain JavaScript pages",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "start": "node scripts/openroster.mjs start",
+    "deploy": "node scripts/openroster.mjs deploy",
+    "password": "node scripts/openroster.mjs password",
+    "test": "node --test --test-concurrency=4 \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "wrangler": "4.177.0"
+  }
+}

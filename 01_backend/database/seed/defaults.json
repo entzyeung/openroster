@@ -1,0 +1,45 @@
+{
+  "grades": [
+    {"id":1,"name":"Ward manager (Band 7)","short":"B7","grp":"registered","senior":1,"junior":0,"sort":1},
+    {"id":2,"name":"Senior nurse / sister / charge nurse (Band 6)","short":"B6","grp":"registered","senior":1,"junior":0,"sort":2},
+    {"id":3,"name":"Staff nurse (Band 5)","short":"B5","grp":"registered","senior":0,"junior":0,"sort":3},
+    {"id":4,"name":"Newly qualified nurse (Band 5)","short":"NQ","grp":"registered","senior":0,"junior":1,"sort":4},
+    {"id":5,"name":"Nursing associate (Band 4)","short":"NA","grp":"support","senior":0,"junior":0,"sort":5},
+    {"id":6,"name":"Healthcare assistant (Band 2 or 3)","short":"HCA","grp":"support","senior":0,"junior":0,"sort":6},
+    {"id":7,"name":"Student nurse","short":"ST","grp":"student","senior":0,"junior":0,"sort":7}
+  ],
+  "skills": [
+    {"id":1,"name":"Heart rhythm monitoring (telemetry)","sort":1},
+    {"id":2,"name":"Advanced life support","sort":2},
+    {"id":3,"name":"IV medicines","sort":3},
+    {"id":4,"name":"High-care / CCU beds","sort":4}
+  ],
+  "shifts": [
+    {"id":1,"code":"E","name":"Early","start":"07:00","end":"15:00","break_mins":30,"covers":["am"],"colour":"early","active":1,"sort":1},
+    {"id":2,"code":"L","name":"Late","start":"11:30","end":"19:30","break_mins":30,"covers":["pm"],"colour":"late","active":1,"sort":2},
+    {"id":3,"code":"LD","name":"Long day","start":"07:00","end":"19:30","break_mins":60,"covers":["am","pm"],"colour":"long","active":1,"sort":3},
+    {"id":4,"code":"N","name":"Night","start":"19:00","end":"07:30","break_mins":60,"covers":["night"],"colour":"night","active":1,"sort":4},
+    {"id":5,"code":"O","name":"Office day","start":"08:00","end":"16:00","break_mins":30,"covers":[],"colour":"other","active":1,"sort":5}
+  ],
+  "settings": {
+    "ward": {"name":"Cardiac ward","beds":16,"leave_year_start":"04-01"},
+    "cover": {
+      "am":    {"rn_min":[3,3,3,3,3,3,3],"rn_ideal":[4,4,4,4,4,3,3],"sup_min":[1,1,1,1,1,1,1],"sup_ideal":[2,2,2,2,2,1,1]},
+      "pm":    {"rn_min":[3,3,3,3,3,3,3],"rn_ideal":[4,4,4,4,4,3,3],"sup_min":[1,1,1,1,1,1,1],"sup_ideal":[2,2,2,2,2,1,1]},
+      "night": {"rn_min":[2,2,2,2,2,2,2],"rn_ideal":[2,2,2,2,2,2,2],"sup_min":[1,1,1,1,1,1,1],"sup_ideal":[1,1,1,1,1,1,1]}
+    },
+    "mix": {
+      "am":    {"lead_min":1,"senior_min":1,"junior_max":1,"student_max":2,"temp_max":1,"skills":{"1":1}},
+      "pm":    {"lead_min":1,"senior_min":1,"junior_max":1,"student_max":2,"temp_max":1,"skills":{"1":1}},
+      "night": {"lead_min":1,"senior_min":0,"junior_max":1,"student_max":1,"temp_max":1,"skills":{"1":1}}
+    },
+    "limits": {
+      "rest_hours":11,"max_in_a_row":4,"max_long_in_a_row":3,"max_nights_in_a_row":3,"min_nights_together":2,
+      "days_off_after_nights":2,"max_hours_7_days":60,"max_average_week":48,"max_over_hours":7.5,
+      "free_weekends_in_4":1,"long_shift_from_hours":10
+    },
+    "leave": {"max_registered_off":3,"max_support_off":2,"aim_percent":15,"max_percent":17,"requests_per_roster":4,"publish_weeks_ahead":6},
+    "leave_table": [{"years":0,"days":27},{"years":5,"days":29},{"years":10,"days":33}],
+    "leave_bank_holidays": {"days":8,"full_time_week":37.5}
+  }
+}

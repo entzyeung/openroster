@@ -1,0 +1,20 @@
+# Only the app goes to GitHub. Everything is ignored, except what is named here.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/package.json
+!/package-lock.json
+!/wrangler.jsonc
+!/01_backend/
+!/02_frontend/
+!/scripts/
+!/tests/
+
+# Inside those folders: never these
+/tests/output/
+.env*
+.dev.vars*
+*.log
+.DS_Store
+__pycache__/

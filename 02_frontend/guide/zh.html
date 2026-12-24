@@ -1,0 +1,187 @@
+<div class="guide">
+<nav aria-label="目錄"><b>目錄</b><ol>
+<li><a href="#g-open">打開程式</a></li>
+<li><a href="#g-try">先試示範病房</a></li>
+<li><a href="#g-setup">設定你的病房</a></li>
+<li><a href="#g-make">編更</a></li>
+<li><a href="#g-read">看懂更表</a></li>
+<li><a href="#g-change">更改更份</a></li>
+<li><a href="#g-sick">有人請病假</a></li>
+<li><a href="#g-publish">發佈及分享</a></li>
+<li><a href="#g-next">下一份更表</a></li>
+<li><a href="#g-help">遇到問題</a></li>
+<li><a href="#g-private">私隱及備份</a></li>
+</ol></nav>
+<article>
+<h1>OpenRoster 使用說明</h1>
+<p class="intro">選好日期，取消剔選不上班的人，程式就會編好更表。你檢查一次，按需要更改，然後發佈。</p>
+
+<section id="g-open">
+<h2>打開程式</h2>
+<p>打開你收到的網址，用你收到的用戶名稱及密碼登入。登入後 12 小時內不用再登入。</p>
+<p>第一次登入時，程式會問兩件事：</p>
+<ul>
+<li><strong>你自己的密碼。</strong>你收到的密碼只能使用一次。</li>
+<li><strong>病房在哪裏：</strong><span class="b">香港</span> 或 <span class="b">英國</span>。這會設定初始的職級、更份、假期及規則。之後可在 <span class="t">病房規則</span> 逐項更改。</li>
+</ul>
+<p>一個帳戶只供一個病房使用。其他病房看不到你的員工，你也看不到他們的。如要更改密碼，按頁頂的 <span class="b">帳戶</span>。</p>
+<p>按頁頂的 <span class="b">English</span> 可轉為英文，按 <span class="b">中文</span> 可轉回中文。瀏覽器會記住你的選擇。</p>
+</section>
+
+<section id="g-try">
+<h2>先試示範病房</h2>
+<p>程式未有資料時，按 <span class="b">用示範病房試試看</span>。程式會加入 26 名虛構員工，連同放假、要求及同更安排。你可以試編更表、隨意更改，看看效果。</p>
+<figure><img src="guide/img/zh/start.png" alt="未有資料的程式，有「加入員工」和「用示範病房試試看」兩個按鈕"><figcaption>加入員工之前的第一個畫面。</figcaption></figure>
+<p>準備正式使用時，到 <span class="t">備份</span> 按 <span class="b">移除所有員工及更表</span>。病房規則會保留。</p>
+</section>
+
+<section id="g-setup">
+<h2>設定你的病房</h2>
+<p>只需設定一次，之後保持資料更新就可以。</p>
+
+<h3>1. 病房規則</h3>
+<p>打開 <span class="t">病房規則</span>，由上至下看一次。<strong>頁內的數字只是例子，請逐一核對。</strong>改動會自動儲存。</p>
+<ul>
+<li><strong>每更所需人手：</strong>「最少」是能運作的最低人手，「理想」是程式的目標。</li>
+<li><strong>每更人員組合：</strong>最少要有多少名資深護士，最多可以有多少名新畢業護士、學生及替更員工。</li>
+<li><strong>每人上限：</strong>休息時間、連續上班、夜更及工時。</li>
+<li><strong>更份：</strong>取消剔選病房不用的更份，例如早更和午更。按更份可更改時間。之後整個程式只會顯示你使用的更份。</li>
+</ul>
+<figure><img src="guide/img/zh/rules.png" alt="病房規則頁，有病房名稱、病床數目，以及一星期每天所需人手"><figcaption>病房規則。「全星期相同」會把第一個數字複製到每一天。</figcaption></figure>
+
+<h3>2. 員工</h3>
+<p>打開 <span class="t">員工</span>，按 <span class="b">一次加入多人</span>。每行寫一個人：姓名、職級、每週工時，用逗號分開。也可以從試算表貼上。</p>
+<figure class="small"><img src="guide/img/zh/many.png" alt="加入多人的方格，內有三行例子"><figcaption>加入之前，程式會顯示它怎樣理解每一行。</figcaption></figure>
+<p>然後逐一按名字，補充其他資料：</p>
+<ul>
+<li>技能，以及可否擔任當更主管</li>
+<li>夜更、週末，以及從不上班的日子</li>
+<li>偏好：日更或夜更，長日更或短更</li>
+<li>全年假期（小時）</li>
+<li>新同事：在哪一天之前屬額外人手，不計入人數</li>
+<li>季節性員工及學生：最後一天</li>
+</ul>
+
+<h3>3. 放假及要求</h3>
+<p>打開 <span class="t">放假及要求</span>，按 <span class="b go">新增放假或要求</span>。可以加入年假、休息日、想做或不想做的更份、進修日，或其他缺勤。</p>
+<p><strong>已批准</strong>的放假及休息日一定會遵守。<strong>待批</strong>的要求，程式會盡量安排，但安全人手優先。</p>
+<figure><img src="guide/img/zh/requests.png" alt="放假及要求頁，有 12 星期的放假日曆及待批要求名單"><figcaption>上方顯示每天有多少人放假，下方是等你答覆的要求。</figcaption></figure>
+
+<h3>4. 同更安排</h3>
+<p>打開 <span class="t">同更安排</span>。</p>
+<ul>
+<li><strong>避免同更：</strong>選擇「絕不同更」或「盡量避免」。這是私人資料，不會列印，也不會出現在試算表。</li>
+<li><strong>安排同更：</strong>適用於新護士與啟導護士，或學生與督導。你可以決定每星期同更多少次。</li>
+</ul>
+<figure><img src="guide/img/zh/pairs.png" alt="兩份名單：避免同更的人，以及安排同更的人"></figure>
+</section>
+
+<section id="g-make">
+<h2>編更</h2>
+<ol>
+<li>打開 <span class="t">更表</span>，按 <span class="b">新更表</span>。第一次使用時，這一頁會自動打開。</li>
+<li>選擇第一天，以及 1 星期、2 星期、4 星期或其他長度，最長 6 星期。</li>
+<li>不在這份更表的人，請取消剔選。</li>
+<li>看看「工時足夠嗎？」。如果顯示不足，請先剔選更多人。</li>
+<li>在右邊批准或拒絕待批的要求。</li>
+<li>按 <span class="b go">編更</span>，大約需要 5 至 10 秒。</li>
+</ol>
+<figure><img src="guide/img/zh/setup.png" alt="新更表頁：日期、已剔選的員工名單，以及顯示工時是否足夠的橫條"><figcaption>新更表。放假的人，名字下方已有標示。</figcaption></figure>
+</section>
+
+<section id="g-read">
+<h2>看懂更表</h2>
+<figure><img src="guide/img/zh/grid.png" alt="已編好的兩星期更表，每人一行，右邊是檢查結果"><figcaption>每人一行，每天一欄。最後一人之下，可以看到每更有多少人手。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>你看到</th><th>意思</th></tr></thead><tbody>
+<tr><td><span class="k E">E</span> <span class="k L">L</span> <span class="k D">LD</span> <span class="k N">N</span> <span class="k O">O</span></td><td>早更、午更、長日更、夜更、辦公日。時間寫在更表下方。</td></tr>
+<tr><td><span class="k E">A</span> <span class="k L">P</span> <span class="k N">N</span></td><td>香港病房：早更、午更、夜更。</td></tr>
+<tr><td><span class="k A">AL</span></td><td>年假</td></tr>
+<tr><td>工時</td><td>這份更表的工時</td></tr>
+<tr><td>+/−</td><td>比應做工時多或少。下一份更表會拉近差距。</td></tr>
+<tr><td>夜／週末</td><td>夜更及週末更的數目</td></tr>
+<tr><td>紅色日期</td><td>公眾假期、銀行假期或特別日子</td></tr>
+</tbody></table></div>
+<h3>檢查結果</h3>
+<p>請每次都看「檢查結果」。按其中一行，就會跳到那一天。</p>
+<ul>
+<li><span class="red">違反規則：</span>例如休息不足。發佈前請先修正。</li>
+<li><span class="amber">待填空缺：</span>該更人手低於你的最低要求。沒有人能安全頂更時，程式會留空。</li>
+<li><strong>值得留意：</strong>沒有錯，但你可能想更改。</li>
+<li><span class="green">可以發佈：</span>按你設定的規則，沒有違規，也沒有空缺。是否適合你的病房，仍由你決定。</li>
+</ul>
+</section>
+
+<section id="g-change">
+<h2>更改更份</h2>
+<ol>
+<li>按你想更改的日子。</li>
+<li>選擇另一種更，或<strong>休息</strong>。每種更之下會顯示是否符合規則，紅字會說明原因。</li>
+<li>想把這一更交給別人，就在「誰可以頂這一更？」之下選一個名字。最合適的排在最前。</li>
+</ol>
+<figure class="small"><img src="guide/img/zh/cell.png" alt="某人某天的面板，列出所有更份及可以頂更的人"><figcaption>某人某天的面板。紅字表示該更份不符合規則的原因。</figcaption></figure>
+<ul>
+<li>每次改動都會自動儲存。按 <span class="b">復原</span> 可以取消。</li>
+<li><span class="b">鎖定</span> 會保留某一天。之後按 <span class="b">重新編更</span>，只會更改沒有鎖定的日子。</li>
+<li><span class="b">只填補空缺</span> 會保留現有更份，只補上空缺。</li>
+<li>有需要時，你可以自行打破規則。程式會用紅色顯示，但不會阻止你。</li>
+</ul>
+</section>
+
+<section id="g-sick">
+<h2>有人請病假</h2>
+<ol>
+<li>打開更表，按該員工的更份。</li>
+<li>按 <span class="b">這天不能上班</span>。程式會記錄缺勤，並空出這一更。</li>
+<li>程式會列出誰可以頂更，最合適的排在最前。請先致電，對方答應後再按他們的名字。</li>
+</ol>
+<p>缺勤多少天，就逐天做一次。請勿在備註寫下病情。</p>
+</section>
+
+<section id="g-publish">
+<h2>發佈及分享</h2>
+<p>更表確定後，按 <span class="b go">發佈</span>。程式會先顯示最後檢查。</p>
+<figure class="small"><img src="guide/img/zh/publish.png" alt="發佈前的檢查：規則、最低人手，以及未答覆的要求"></figure>
+<div class="note"><p><strong>發佈不會發送任何東西給員工。</strong>請你自行分享：</p></div>
+<ul>
+<li><span class="b">列印</span>：貼在牆上，或儲存為 PDF</li>
+<li><span class="b">試算表</span>：可用 Excel 打開的檔案</li>
+<li>只給一個人：在更表按他們的名字，再按 <span class="b">複製更份文字</span> 或 <span class="b">日曆檔案</span></li>
+</ul>
+<p>發佈後仍可更改。程式會在「發佈後的改動」列出每次改動，讓你知道要通知誰。</p>
+</section>
+
+<section id="g-next">
+<h2>下一份更表</h2>
+<ol>
+<li>加入新的放假及要求，並更新到職或離職的員工。</li>
+<li>按 <span class="b">新更表</span>。通常由上一份更表完結後的翌日開始。</li>
+<li>編更、檢查、發佈。</li>
+</ol>
+<p>程式會記住以往的更表。之前做較多夜更或週末的人，下次會較少；兩份更表之間的休息時間亦會顧及。總數可在 <span class="t">公平分配</span> 查看。</p>
+<p>有人離職時，在 <span class="t">員工</span> 打開該員工，按 <span class="b">已離開病房</span>。請不要刪除，這樣舊更表才會完整。</p>
+</section>
+
+<section id="g-help">
+<h2>遇到問題</h2>
+<details><summary>更表有空缺</summary><p>沒有足夠的人可以安全地做這一更。你可以在員工頁加入替更護士，在更表的 <span class="b">人員</span> 剔選他們，再按 <span class="b">只填補空缺</span>。也可以請人調更，或查看病房規則的上限是否比你的機構要求更嚴格。</p></details>
+<details><summary>顯示「未儲存」</summary><p>網絡中斷了。請不要關閉頁面，按「再試」。你的改動仍在。</p></details>
+<details><summary>顯示「已在另一個視窗更改」</summary><p>同一份更表已在另一部裝置或分頁更改。按「重新載入」取得最新版本，再重做你的改動。</p></details>
+<details><summary>我被登出了</summary><p>登入 12 小時後會自動登出。請不要關閉頁面，直接在同一頁再登入，未儲存的改動會保留。</p></details>
+<details><summary>錯誤次數太多</summary><p>輸入錯誤密碼 6 次後，需要等 15 分鐘。</p></details>
+<details><summary>我忘記了密碼</summary><p>請向為你開通帳戶的人索取新密碼。你的病房、員工及更表不會改變。</p></details>
+<details><summary>某人的剩餘假期不正確</summary><p>在員工頁打開該員工，檢查三個數字：全年假期、去年結轉，以及使用本程式前已放的假期。全部以小時計算。</p></details>
+</section>
+
+<section id="g-private">
+<h2>私隱及備份</h2>
+<ul>
+<li>每人只需名字加姓氏首字母。</li>
+<li>請勿填寫生日、地址、電話號碼或健康資料。</li>
+<li>加入真實員工之前，請先問你的機構可否把他們的名字放在這個程式。</li>
+<li>每次發佈更表後，到 <span class="t">備份</span> 按 <span class="b go">下載備份</span>。請把檔案放在私人地方，因為它包含所有資料，包括誰不可同更。</li>
+<li>網站營運者負責管理資料庫，技術上可以開啟它。你可隨時要求刪除你的帳戶及全部資料。</li>
+<li>這個程式不能取代你機構的正式編更系統，也不能取代你對安全人手的判斷。</li>
+</ul>
+</section>
+</article>
+</div>
