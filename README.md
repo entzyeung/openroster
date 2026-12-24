@@ -6,6 +6,7 @@ In English and Traditional Chinese. **It currently supports the UK and Hong Kong
 
 - **You know coding:** host it yourself with the steps below. It runs on Cloudflare's free plan, and the data stays in your own account.
 - **You don't code, but want a taste:** [sign up for a free trial](https://roster.entzai.com/welcome/) ([中文](https://roster.entzai.com/welcome/zh)). Space is limited.
+- **The story behind it:** [I Built a Free App That Writes a Nurse Roster in Seconds](https://entzyeung.medium.com/i-built-a-free-app-that-writes-a-nurse-roster-in-seconds-d84e1a49c575), on Medium.
 
 ![A two-week roster for an invented ward](02_frontend/guide/img/en/grid.png)
 
