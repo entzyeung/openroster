@@ -28,7 +28,9 @@ test('change a shift by keyboard, undo it, and it is saved each time', async () 
   assert.equal(await p.evaluate(() => document.activeElement.dataset.cell), `23|${d}`); await p.click('text=Undo'); await p.waitForTimeout(1100); await saved(); assert.equal((await api('rosters/' + r.id)).cells[23]?.[d]?.s || 0, was);
 });
 test('a rule break shows at once, and handing a shift over works', async () => {
-  const [sid, row] = Object.entries(r.cells).find(([id, x]) => +id !== 1 && +id < 16 && Object.values(x).some(c => c.s === 4)), nights = Object.keys(row).filter(k => row[k].s === 4).sort(), last = nights.find(n => !row[new Date(Date.parse(n) + 864e5).toISOString().slice(0, 10)] && n < Object.keys(row).sort().at(-1)) || nights[0], next = new Date(Date.parse(last) + 864e5).toISOString().slice(0, 10);
+  // Somebody with a night and a free day after it, inside the roster. Rosters differ from run to run, so look at everybody.
+  const after = iso => new Date(Date.parse(iso) + 864e5).toISOString().slice(0, 10), end = new Date(Date.parse(r.start_date) + (r.days - 1) * 864e5).toISOString().slice(0, 10);
+  const [sid, last] = Object.entries(r.cells).filter(([id]) => +id !== 1 && +id < 16).flatMap(([id, row]) => Object.keys(row).filter(k => row[k].s === 4 && k < end && !row[after(k)]).map(k => [id, k]))[0], next = after(last);
   await cell(sid, next).focus(); await p.keyboard.press('e'); await p.waitForSelector('.issues >> text=less than 11 hours of rest'); assert.ok(await cell(sid, next).evaluate(e => e.classList.contains('wrong'))); await p.click('text=Undo'); await p.waitForSelector('text=Safe to publish');
   await cell(sid, last).click(); const first = p.locator('.who-l button').first(); const name = await first.locator('b').textContent(); await first.click(); await closed(); assert.equal(await cell(sid, last).textContent(), ''); assert.ok(name); await p.click('text=Undo'); await p.waitForSelector('text=Safe to publish');
 });
