@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Nurse rosters for a ward: Cloudflare Worker + D1, plain JavaScript pages",
-  "license": "PolyForm-Noncommercial-1.0.0",
+  "license": "MIT",
   "engines": {
     "node": ">=22.19.0"
   },

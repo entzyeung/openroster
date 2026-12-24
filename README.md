@@ -86,13 +86,13 @@ Questions and ideas: please open an issue. Issues are public, so leave out staff
 
 ## Licence
 
-Copyright (c) 2026 Lorentz Yeung. [PolyForm Noncommercial 1.0.0](LICENSE). In short:
+Copyright (c) 2026 Lorentz Yeung. [MIT](LICENSE). In short:
 
-- **Free to use and change** for yourself, and for hospitals, health organisations, charities, schools and government bodies.
-- **Not for sale:** no selling it, and no other commercial use.
-- **Keep the credit:** every copy you share must carry the licence and the "Required Notice" line. If you run it for others, please keep the OpenRoster name and a link to this page where they can see it.
+- **Free for any use:** run it, change it, share it, or build it into something you sell.
+- **Keep the notice:** every copy must carry the copyright line and the licence text.
+- **No warranty:** you use it at your own risk.
 
-The licence text is what counts. For anything it does not allow, open an issue and ask.
+The licence covers the code. The OpenRoster name and logo are not part of it: keep them if you run OpenRoster for a ward, but give a product you build from it its own name.
 
 Public holidays come from [GOV.UK](https://www.gov.uk/bank-holidays) (Open Government Licence v3.0) and [GovHK](https://www.gov.hk/en/about/abouthk/holiday/).
 

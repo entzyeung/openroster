@@ -37,4 +37,4 @@ Please open an issue first, so that two people don't do the same region. Then, w
 
 Bugs, a rule that is missing, or clearer wording: open an issue or send a pull request. Small changes are easiest to check.
 
-What you send is published under the same [licence](LICENSE) as the rest: free to use and change, not for sale.
+What you send is published under the same [MIT licence](LICENSE) as the rest: anyone may use it, also in something they sell.
