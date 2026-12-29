@@ -6,6 +6,7 @@ import { PRE, compile } from '../02_frontend/js/engine/model.js';
 import { candidates, capacity, check, inCharge, leaveLeft, personProblems, summaryOf, totals } from '../02_frontend/js/engine/check.js';
 import { rowHard } from '../02_frontend/js/engine/score.js';
 import { rng, solve, totalCost } from '../02_frontend/js/engine/solver.js';
+import { ZH } from '../02_frontend/js/zh.js';
 
 const STEPS = { steps: 600000, seed: 5 };
 const one = (cells, change, others = []) => { const data = ward(d => { d.requests = []; d.pairs = []; change?.(d); }), r = roster(data, 14); const g = data.staff.find(s => s.name === 'Lewis Trent'); r.cells = { [g.id]: Object.fromEntries(Object.entries(cells).map(([d, s]) => [addDays(MONDAY, +d), { s }])) }; const P = compile(data, r, others), i = P.idx.get(g.id); return { P, i, rules: personProblems(P, i).map(x => x.rule), data, g }; };
@@ -79,7 +80,38 @@ test('"who could take this shift" only offers legal people and restores the rost
   assert.equal(JSON.stringify(P.x.map(r => [...r])), before); for (const c of list.filter(c => c.ok).slice(0, 5)) { const was = P.x[c.i][PRE + 2], h = rowHard(P, c.i); P.x[c.i][PRE + 2] = LD; assert.ok(rowHard(P, c.i) <= h); P.x[c.i][PRE + 2] = was; }
   assert.ok(list.filter(c => !c.ok).every(c => c.why));
 });
+test('"who could take this shift" says when the change leaves another shift short, and puts those people last', () => {
+  // Two nurses on the night, the minimum. Taking one of them for the long day leaves one: a broken rule
+  const data = ward(d => { d.requests = []; d.pairs = []; for (const k of ['rn_min', 'rn_ideal']) d.settings.cover.night[k] = d.settings.cover.night[k].map(() => 2); }), r = roster(data, 7), day = addDays(MONDAY, 2), id = n => data.staff.find(s => s.name === n).id;
+  r.cells = { [id('Mateus Oliveira')]: { [day]: { s: 4 } }, [id('Lewis Trent')]: { [day]: { s: 4 } }, [id('Declan Moore')]: { [day]: { s: 3 } } };
+  const P = compile(data, r), list = candidates(P, 2, LD, P.idx.get(id('Declan Moore'))), ok = list.filter(c => c.ok), at = n => ok.findIndex(c => c.name === n), who = ok[at('Mateus Oliveira')];
+  assert.ok(who.leaves.some(o => o.level === 'must' && o.rule === 'red_flag' && P.parts[o.part].name === 'Night')); assert.ok(at('Farah Siddiqui') >= 0 && at('Farah Siddiqui') < at('Mateus Oliveira')); assert.ok(!list.some(c => c.name === 'Declan Moore'));
+  assert.ok(ZH['leaves {0} short']);
+});
+test('what a suggestion says about staffing is what Checks shows after the change, UK and Hong Kong', () => {
+  for (const place of ['', 'hk/']) {
+    const data = ward(null, place), P = compile(data, roster(data, 7)); solve(P, STEPS); let warned = 0, clean = 0;
+    const wrong = d => new Set(check(P).filter(o => o.part !== undefined && ['must', 'gap'].includes(o.level) && o.date === addDays(MONDAY, d)).map(o => `${o.part} ${o.what} ${o.by}`)), key = o => `${o.part} ${o.what} ${o.by}`;
+    for (const d of [1, 3, 5]) for (let off = 0; off < P.N; off += 3) {
+      const k = P.x[off][PRE + d]; if (!k) continue; const now = wrong(d), before = JSON.stringify(P.x.map(r => [...r])), list = candidates(P, d, k, off); assert.equal(JSON.stringify(P.x.map(r => [...r])), before);
+      const rank = c => (!c.ok ? 3 : c.leaves.some(o => o.level === 'must') ? 2 : c.leaves.length ? 1 : 0); assert.deepEqual(list.map(rank), list.map(rank).sort());
+      for (const c of list.filter(c => c.ok)) {
+        const was = P.x[c.i][PRE + d]; P.x[off][PRE + d] = 0; P.x[c.i][PRE + d] = k; const then = wrong(d); P.x[off][PRE + d] = k; P.x[c.i][PRE + d] = was;
+        const worse = [...then].filter(s => { const [part, ...x] = s.split(' '), by = +x.pop(); return ![...now].some(n => { const [p2, ...y] = n.split(' '), b2 = +y.pop(); return p2 === part && y.join() === x.join() && b2 >= by; }); });
+        assert.deepEqual(c.leaves.map(key).sort(), worse.sort()); if (worse.length) warned++; else clean++;
+      }
+    }
+    assert.ok(warned > 5 && clean > 5, `${place || 'uk'}: ${warned} with a warning, ${clean} without`);
+  }
+});
 test('leave left counts approved leave in this leave year only', () => {
   const data = ward(), s = data.staff.find(x => x.id === 2), l = leaveLeft(data, s, MONDAY); assert.equal(l.from, '2026-04-01'); assert.equal(l.to, '2027-03-31'); assert.equal(l.left, 307.5 - 37.5); assert.equal(leaveLeft(data, s, '2027-04-01').left, 307.5);
+});
+test('carried over and already taken count only in the leave year in which they were written down', () => {
+  const data = ward(), s = Object.assign(data.staff.find(x => x.id === 2), { leave_carried: 15, leave_used_before: 75 }), left = d => leaveLeft(data, s, d).left;
+  s.leave_as_of = null; assert.equal(left(MONDAY), 270 + 15 - 75); assert.equal(left('2027-04-01'), 307.5 + 15 - 75, 'not known when: counts as before');
+  for (const day of ['2026-04-01', MONDAY, '2027-03-31']) { s.leave_as_of = day; assert.equal(left(MONDAY), 270 + 15 - 75, day); assert.equal(left('2027-03-31'), 270 + 15 - 75); assert.equal(left('2027-04-01'), 307.5, 'a new year starts clean'); assert.equal(left('2026-03-31'), 307.5, 'and the year before is left alone'); }
+  const l = leaveLeft(data, s, '2027-04-01'); assert.deepEqual([l.carried, l.before, l.used, l.total], [0, 0, 0, 307.5]);
+  data.settings.ward.leave_year_start = '01-01'; s.leave_as_of = '2026-12-20'; assert.equal(leaveLeft(data, s, '2026-12-31').before, 75); assert.equal(leaveLeft(data, s, '2027-01-01').before, 0, 'Hong Kong: 1 January');
 });
 test('capacity: hours available and needed are sensible', () => { const data = ward(), c = capacity(compile(data, roster(data))); assert.ok(c.registered.min < c.registered.ideal); assert.equal(Math.round(c.support.min), 644); });

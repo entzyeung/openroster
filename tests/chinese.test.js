@@ -8,7 +8,7 @@ import { keyOf } from '../02_frontend/js/password.js';
 
 const t = s => { assert.ok(ZH[s], `no Chinese for "${s}"`); return ZH[s]; };
 // English that belongs there: NHS bands, short grade names, the website name, words to type, the language button
-const FINE = /(?:\b)(OpenRoster|Band|NHS|CCU|HCA|gov\.uk|gov\.hk|APN|PCA|RESTORE|CLEAR|English|UTC|PDF|Excel|Delete 為)/g;
+const FINE = /(?:\b)(OpenRoster|Band|NHS|CCU|HCA|gov\.uk|gov\.hk|APN|PCA|RESTORE|CLEAR|English|UTC|PDF|Excel|CSV|Delete 為)/g;
 let srv, browser, ctx, p, names = []; const errors = [];
 before(async () => {
   srv = await startServer(); browser = await chromium.launch({ channel: 'chrome', headless: true }); ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); p = await ctx.newPage(); p.setDefaultTimeout(8000);
@@ -47,6 +47,14 @@ test('every panel on the roster page', async () => {
   await p.getByLabel('按日期', { exact: true }).check(); await p.waitForSelector('.days'); await english('by day'); await p.getByLabel('按員工', { exact: true }).check(); await p.waitForSelector('.grid');
   await button('Publish').click(); await p.waitForSelector('.dialog'); await english('publish'); await p.locator('.dialog .btn.primary').click(); await p.locator('.pill.pub').waitFor();
   const shift = p.locator('.grid .c.s-long, .grid .c.s-night').first(); await shift.click(); await button('Cannot work this day').click(); await p.waitForSelector('.drawer h4'); await english('who can cover'); await p.keyboard.press('Escape');
+});
+test('finding cover, in the roster and in a file', async () => {
+  await tab('cover'); await english('find cover'); await p.locator('.view-cover .row.top select').selectOption({ index: 3 }); await p.locator('.days-l .opt').nth(1).click(); await p.waitForSelector('.found'); await english('suggestions');
+  for (const s of ['Also look at moving one colleague', 'Also look at moving two colleagues']) if (await button(s).count()) await button(s).click(); await p.locator('.found details summary').first().click(); await p.locator('.all summary').click(); await english('all suggestions');
+  await p.locator('.sugg .btn').first().click(); await p.waitForSelector('.done'); await english('a change made here'); await button('Undo').click(); await p.waitForFunction(() => !document.querySelector('.done'));
+  await p.getByLabel('在檔案內，例如 Excel', { exact: true }).check(); await english('choose a file'); await p.fill('textarea', 'abc'); await p.waitForFunction(() => document.querySelector('.view-cover .error').textContent); await english('not a roster');
+  await p.fill('textarea', '姓名\t1月4日（週一）\t1月5日（週二）\t1月6日（週三）\n陳美玲\tLD\t年假\tQ\n李志明\t\tLD\t\n黃安\t\t\tN'); await p.waitForSelector('.ask'); names.push('Q'); await english('questions about a file');
+  await p.getByLabel('Q 的意思').selectOption('off'); await p.getByLabel('全部相同').selectOption('3'); await p.locator('.view-cover .row.top select').last().selectOption({ index: 1 }); await p.locator('.days-l .opt').first().click(); await p.waitForSelector('.found'); await english('suggestions for a file'); await tab('roster'); await p.waitForSelector('.grid');
 });
 test('broken rules are explained in Chinese', async () => {
   // Someone on every day, and an empty first day: rest, runs, hours, gaps and red flags all at once
@@ -99,5 +107,5 @@ test('the Accounts page, the first sign-in and a Hong Kong ward are in Chinese t
   await p.fill('[name=username]', 'hk.ward'); await p.fill('[name=password]', 'for-this-test-only'); await p.click('button[type=submit]'); await p.getByRole('heading', { name: t('Choose your own password') }).waitFor(); await english('first password');
   const box = p.locator('form input:not([hidden])'); await box.nth(0).fill('for-this-test-only'); for (const i of [1, 2]) await box.nth(i).fill('another one for the test'); await button('Save the new password').click(); await p.waitForSelector('.place'); await english('place'); await p.locator('.place', { hasText: '香港' }).first().click();
   await button('Try it with an example ward').click(); await p.waitForSelector('.setup'); names.push(...await p.evaluate(async () => (await (await fetch('/api/bootstrap')).json()).staff.map(s => s.name))); await english('new roster, Hong Kong'); await p.getByLabel(t('2 weeks'), { exact: true }).check(); await button('Make the roster').click(); await p.waitForSelector('.grid', { timeout: 30000 }); await p.waitForFunction(() => !document.querySelector('.dialog'));
-  for (const id of ['roster', 'requests', 'staff', 'pairs', 'rules', 'fair', 'backup']) { await tab(id); await english(id + ', Hong Kong'); }
+  for (const id of ['roster', 'cover', 'requests', 'staff', 'pairs', 'rules', 'fair', 'backup']) { await tab(id); await english(id + ', Hong Kong'); }
 });

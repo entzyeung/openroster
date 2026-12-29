@@ -175,7 +175,8 @@ async function importAll(env, acc, b) {
   const stmts = wipe(env, acc, REPLACE_ORDER);
   for (const t of ['grades', 'skills', 'shifts', 'special_days', 'staff', 'requests', 'pairs']) {
     const more = t === 'requests' ? ['created_at'] : [];       // who asked first must survive a restore
-    const rows = (b[t] || []).map(r => ({ id: Number(r.id), ...clean(t, parse(t, { ...r })), ...(more.length ? { created_at: /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(r.created_at) ? r.created_at : new Date().toISOString().slice(0, 19).replace('T', ' ') } : {}) }));
+    const old = r => (t === 'staff' && !('leave_as_of' in r) && isDate(String(b.exported_at).slice(0, 10)) ? { leave_as_of: b.exported_at.slice(0, 10) } : {});   // a backup from before this field: its leave numbers are from the year it was made
+    const rows = (b[t] || []).map(r => ({ id: Number(r.id), ...clean(t, parse(t, { ...r, ...old(r) })), ...(more.length ? { created_at: /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(r.created_at) ? r.created_at : new Date().toISOString().slice(0, 19).replace('T', ' ') } : {}) }));
     if (rows.length) stmts.push(insertMany(env, acc, t, [...colsOf(t), ...more], rows));
   }
   const settings = (b.settings || []).filter(s => Object.hasOwn(SETTINGS, s.key)).map(s => ({ key: s.key, value: JSON.stringify(SETTINGS[s.key](JSON.parse(s.value))) }));
@@ -204,7 +205,7 @@ async function refreshHolidays(env, acc) {
   return json((await env.DB.prepare('SELECT id, date, name FROM special_days WHERE account_id = ? ORDER BY date').bind(acc.id).all()).results);
 }
 
-async function route(req, env, url) {
+async function route(req, env, url, ctx) {
   const path = url.pathname.replace(/^\/api\/?/, '').split('/'), method = req.method;
   let body = null;
   if (method !== 'GET') {
@@ -221,7 +222,7 @@ async function route(req, env, url) {
     const r = await login(req, env, body);
     return r.cookie ? json({ ok: true }, 200, { 'set-cookie': r.cookie }) : fail(r.error, r.status);
   }
-  if (path[0] === 'trial' && !path[1] && trialsOn(env)) return method === 'POST' ? answer(await askForTrial(req, env, body)) : method === 'GET' ? json(await trialOpen(env)) : fail('Not found.', 404);
+  if (path[0] === 'trial' && !path[1] && trialsOn(env)) return method === 'POST' ? answer(await askForTrial(req, env, body, ctx)) : method === 'GET' ? json(await trialOpen(env)) : fail('Not found.', 404);
   if (path[0] === 'logout' && method === 'POST') return json({ ok: true }, 200, { 'set-cookie': logoutCookie(req) });
   if (path[0] === 'trial') return fail('Not found.', 404);
   const acc = await currentAccount(req, env);
@@ -283,12 +284,12 @@ async function route(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     // Never without encryption, except on a computer's own address. The page addresses come here first for this (run_worker_first in wrangler.jsonc).
     if (url.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname)) return req.method === 'GET' ? Response.redirect('https://' + url.host + url.pathname + url.search, 301) : fail('Request refused.', 403);
     if (!url.pathname.startsWith('/api')) return env.ASSETS.fetch(req);
-    try { return await route(req, env, url); } catch (e) {
+    try { return await route(req, env, url, ctx); } catch (e) {
       if (e instanceof Bad) return fail(e.message);
       if (/FOREIGN KEY/.test(e.message)) return fail('That links to something that is no longer there. Reload the page.', 409);
       if (/UNIQUE/.test(e.message)) return fail('That is already in the list.', 409);

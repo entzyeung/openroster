@@ -35,6 +35,11 @@ test('the same-day morning and night shift can be switched on and used', async (
   await go(hk, 'rules'); await hk.getByLabel('A then N, same day in use').check(); await hk.getByText('A then N, same day is in use.').waitFor(); assert.match(await text(hk), /17\.5 paid hours/); await go(hk, 'roster'); await hk.getByRole('button', { name: 'Make it again' }).click(); const yes = hk.locator('.dialog .btn.primary'); if (await yes.count()) await yes.click();
   await hk.waitForFunction(() => [...document.querySelectorAll('.grid .c')].some(x => x.textContent.trim() === 'AN'), null, { timeout: 40000 });
 });
+test('a special day of your own shows in the list at once, in date order', async () => {
+  await go(own, 'rules'); const card = own.locator('section.card', { has: own.getByRole('heading', { name: 'Bank holidays and special days' }) }), date = `${new Date().getFullYear() + 1}-12-24`;
+  await card.getByRole('button', { name: 'Add' }).click(); await own.locator('.drawer input[type=date]').fill(date); await own.locator('.drawer').getByLabel('Name').fill('Ward party'); await own.locator('.drawer').getByRole('button', { name: 'Save' }).click(); await card.getByText('Ward party').waitFor();
+  const list = await card.locator('li b').allInnerTexts(); assert.equal(list[list.indexOf('Ward party') + 1], 'Christmas Day');
+});
 test('changing the password later, and the place only for an empty ward', async () => {
   await go(hk, 'rules'); assert.match(await text(hk), /first remove all staff and rosters/); await hk.getByRole('button', { name: 'Account', exact: true }).click(); await hk.getByText('User name: mei.kuen').waitFor(); await hk.keyboard.press('Escape');
   await go(own, 'rules'); await own.getByRole('button', { name: 'Change', exact: true }).click(); await own.getByRole('button', { name: /^Hong Kong/ }).click(); await own.getByRole('button', { name: 'Yes, start again' }).click(); await own.getByText('Place: Hong Kong.').waitFor(); assert.match(await text(own), /Update from gov\.hk/);

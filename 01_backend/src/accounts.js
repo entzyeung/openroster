@@ -1,9 +1,11 @@
 // The owner's side: accounts (one for each ward) and requests for a trial. Only an admin account reaches adminRoute.
 import { hashKey, isKey, placeOf } from './auth.js';
 import { Bad, oneOf, text } from './fields.js';
+import { mailAboutTrial, mailOn } from './mail.js';
 
 const WARD_TABLES = ['changes', 'pairs', 'requests', 'rosters', 'staff', 'special_days', 'shifts', 'skills', 'grades', 'settings'];
 const TRIALS_A_DAY = 3, TRIALS_WAITING = 300;           // from one address, and in all
+const MAILS_FOR = 40;                                   // requests a day that send mail. After that they only show on the Accounts page, so a flood cannot use up the mailbox
 const most = env => Number(env.MAX_ACCOUNTS) || 50;
 const LOGIN = /^[a-z0-9][a-z0-9._-]{1,30}$/;
 const EMAIL = /^[^\s@<>"'`,;:?&()\[\]\\]{1,64}@[a-z0-9.-]{1,180}\.[a-z0-9-]{2,}$/;
@@ -15,7 +17,7 @@ export async function trialOpen(env) {
   return { open: n < most(env), places: most(env) };
 }
 
-export async function askForTrial(req, env, body) {
+export async function askForTrial(req, env, body, ctx) {
   if (String(body.website || '')) return { ok: true };          // a hidden box that only programs fill in
   const row = {
     name: text(80, true)(body.name, 'Name'), email: text(200, true)(body.email, 'Email').toLowerCase(), region: oneOf('uk', 'hk', 'other')(body.region, 'Place'),
@@ -28,6 +30,7 @@ export async function askForTrial(req, env, body) {
   const saved = await env.DB.prepare(`INSERT INTO trial_requests (name, email, region, ward, message, lang, who) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
     WHERE (SELECT COUNT(*) FROM trial_requests WHERE who = ?7 AND created_at > datetime('now', '-1 day')) < ?8 AND (SELECT COUNT(*) FROM trial_requests WHERE status = 'new') < ?9 RETURNING id`)
     .bind(row.name, row.email, row.region, row.ward, row.message, row.lang, who, TRIALS_A_DAY, TRIALS_WAITING).first();
+  if (saved && mailOn(env) && (await env.DB.prepare("SELECT COUNT(*) AS n FROM trial_requests WHERE created_at > datetime('now', '-1 day')").first()).n <= MAILS_FOR) ctx.waitUntil(mailAboutTrial(env, row, new URL(req.url).origin));
   return saved ? { ok: true, status: 201 } : { error: 'Too many requests just now. Please try again tomorrow.', status: 429 };
 }
 

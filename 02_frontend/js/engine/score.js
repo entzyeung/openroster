@@ -4,7 +4,8 @@ import { PRE } from './model.js';
 export const W = { rn: 10000, lead: 8000, junior: 9000, senior: 6000, sup: 5000, temp: 4000, skill: 2500, student: 1500, weekendOff: 3000, apartTry: 350, together: 90, supervised: 60 };
 
 // Only problems that involve a day of this roster count. A problem wholly inside the roster before or after belongs there.
-export function rowHard(P, i) {
+// pay: also count hours over contract and over a bank nurse's week. Those are a matter of pay, not of safety.
+export function rowHard(P, i, pay = true) {
   const { T, K, shifts, L, days } = P, x = P.x[i], ok = P.ok[i], maxRun = P.info[i].maxRun, END = PRE + days;
   let bad = 0, run = 0, longRun = 0, nightRun = 0, lastNight = -99, total = 0;
   for (let t = 0; t < T; t++) {
@@ -26,6 +27,7 @@ export function rowHard(P, i) {
     if (t >= 7 && x[t - 7]) { sum -= shifts[x[t - 7] - 1].paid; if (t - 7 >= PRE && t - 7 < END) mine--; }
     if (mine && sum > L.max_hours_7_days + 1e-9) bad += (sum - L.max_hours_7_days) / 10;
   }
+  if (!pay) return bad;
   if (total > P.cap[i] + 1e-9 && total > 0) bad += (total - P.cap[i]) / 10;
   if (P.info[i].temp) for (const [, h] of bankWeeks(P, i)) bad += (h - P.staff[i].weekly_hours) / 10;
   return bad;

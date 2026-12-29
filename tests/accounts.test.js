@@ -32,6 +32,12 @@ test('old data becomes ward 1, unchanged', () => {
   for (const t of TABLES) assert.deepEqual(db.prepare(`SELECT * FROM ${t}`).all().map(r => ({ ...r })), old[t].map(r => ({ account_id: 1, ...r })), t);
   assert.deepEqual({ ...db.prepare('SELECT id, admin, region, key_hash FROM accounts').get() }, { id: 1, admin: 1, region: 'uk', key_hash: '' }); assert.equal(db.prepare('PRAGMA foreign_key_check').all().length, 0);
 });
+test('the leave step marks only the people who have such numbers', () => {
+  const db = new DatabaseSync(':memory:'); for (const f of ['0001_init', '0002_accounts']) db.exec(file(`01_backend/database/migrations/${f}.sql`));
+  db.exec("INSERT INTO grades (account_id,id,name,short,grp) VALUES (1,3,'RN','RN','registered'); INSERT INTO staff (account_id,id,name,grade_id,leave_carried,leave_used_before) VALUES (1,1,'Ann',3,0,0),(1,2,'Bob',3,7.5,0),(1,3,'Cy',3,0,20)");
+  db.exec(file('01_backend/database/migrations/0003_leave_as_of.sql')); const rows = db.prepare('SELECT id, leave_as_of, leave_carried, leave_used_before FROM staff ORDER BY id').all();
+  assert.equal(rows[0].leave_as_of, null); for (const r of rows.slice(1)) assert.match(r.leave_as_of, /^\d{4}-\d\d-\d\d$/); assert.deepEqual(rows.map(r => r.leave_carried + r.leave_used_before), [0, 7.5, 20]);
+});
 test('the owner opens accounts; names are checked and unique', async () => {
   for (const who of ['ward-b', 'hk']) { words[who] = 'first-word-' + who; assert.equal((await req(A, 'POST', 'admin/accounts', { login: who, name: who, key: await keyOf(who, words[who]) })).status, 201); }
   assert.equal((await req(A, 'POST', 'admin/accounts', { login: 'WARD-B', key: await keyOf('ward-b', 'x') })).status, 409);

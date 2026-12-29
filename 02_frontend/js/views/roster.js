@@ -75,7 +75,7 @@ async function drawSetup() {
       h('section', { class: 'card' }, h('h2', {}, 'Which days?'), h('div', { class: 'row top' }, start, segment('How long', custom ? 0 : U.days, [...lengths, [0, 'Other']], v => { U.days = v || 21; again(); }), custom ? endBox : null), clash && h('p', { class: 'note bad' }, T`You already have a roster for ${title(clash)}. `, btn('Open it', () => { R.setup = null; S.rosterId = clash.id; rosterView(root); }, 'small'))),
       h('section', { class: 'card' }, h('h2', {}, 'Who is working?'), h('p', { class: 'sub' }, 'Untick anyone who should not be on this roster. Leave and requests are already included.'), GROUPS.map(group))),
     h('aside', { class: 'setup-side' }, h('section', { class: 'card' }, h('h2', {}, 'Are there enough hours?'), bar('Registered nurses', hours.registered), bar('Support staff', hours.support)),
-      waiting.length ? h('section', { class: 'card' }, h('h2', {}, T`${waiting.length} request${waiting.length > 1 ? 's' : ''} waiting for you`), h('p', { class: 'sub' }, 'Approved requests are always kept. The app tries to meet waiting ones.'), h('ul', { class: 'reqs' }, waiting.map(r => h('li', {}, h('div', {}, h('b', {}, S.data.staff.find(s => s.id === r.staff_id)?.name), h('span', {}, requestText(r))), answerButtons(r, again))))) : null,
+      waiting.length ? h('section', { class: 'card' }, h('h2', {}, T`${waiting.length} request${waiting.length > 1 ? 's' : ''} waiting for you`), h('p', { class: 'sub' }, 'Approved leave and days off are always kept. The app tries to meet the rest.'), h('ul', { class: 'reqs' }, waiting.map(r => h('li', {}, h('div', {}, h('b', {}, S.data.staff.find(s => s.id === r.staff_id)?.name), h('span', {}, requestText(r))), answerButtons(r, again))))) : null,
       h('div', { class: 'go' }, make, S.data.rosters.length ? btn('Cancel', () => { R.setup = null; rosterView(root); }) : null, h('p', { class: 'sub' }, T`${on.length} people, ${span(a, b)}`)))));
 }
 
@@ -139,7 +139,7 @@ function drawRoster() {
     h('div', { class: 'work' }, h('div', { class: 'left' }, R.mode === 'grid' ? grid() : dayView(), R.mode === 'grid' ? key() : null, r.changes?.some(c => c.detail.length) ? changesBox() : null), issuesBox(must, gaps))].filter(Boolean));
   mark(R.bad || (R.dirty ? 'Saving…' : 'Saved')); const w = root.querySelector('.grid-wrap'); if (w) w.scrollLeft = keepX; scrollTo(0, y); if (focus) root.querySelector(`[data-cell="${focus}"]`)?.focus({ preventScroll: true });
 }
-const absentName = { annual_leave: ['AL', 'annual leave'], study: ['SD', 'study day'], absence: ['A', 'away'] };
+export const absentName = { annual_leave: ['AL', 'annual leave'], study: ['SD', 'study day'], absence: ['A', 'away'] };
 const order = P => [...Array(P.N).keys()].sort((a, b) => bySeniority(P.staff[a], P.staff[b]));
 
 function grid() {
@@ -188,13 +188,19 @@ function cellPanel(i, d) {
   const P = R.P, s = P.staff[i], iso = toIso(P.start + d), k = P.x[i][PRE + d], c = R.roster.cells[s.id]?.[iso], done = v => { closeLayer(); edit(v); };
   const mine = S.data.requests.filter(r => r.staff_id === s.id && r.status !== 'declined' && r.start_date <= iso && r.end_date >= iso), ab = P.absent[i][d];
   const options = P.shifts.map((sh, j) => { if (!sh.active) return null; const me = j + 1 === k ? null : candidates(P, d, j + 1).find(x => x.i === i); return h('button', { type: 'button', class: 'opt' + (j + 1 === k ? ' on' : ''), onclick: () => done([{ id: s.id, iso, s: sh.id }]) }, h('i', { class: 'c s-' + sh.colour }, sh.code), h('span', {}, h('b', {}, sh.name), h('small', { class: me && !me.ok ? 'bad-t' : '' }, j + 1 === k ? 'now' : me.ok ? T`${sh.start} to ${sh.end}, fits the rules` : me.why))); });
-  const others = k ? candidates(P, d, k).filter(x => x.group === P.info[i].group) : [], lead = k && P.info[i].lead && P.info[i].counted[d];
+  const others = k ? candidates(P, d, k, i).filter(x => x.group === P.info[i].group) : [], lead = k && P.info[i].lead && P.info[i].counted[d];
   panel(s.name, [mine.length ? h('p', { class: 'note' }, mine.map(r => requestText(r) + tr(r.status === 'pending' ? ' (waiting)' : ', approved')).join(zh() ? '。' : '. ')) : null,
     h('div', { class: 'opts' }, options, h('button', { type: 'button', class: 'opt' + (!k ? ' on' : ''), onclick: () => done([{ id: s.id, iso, s: 0 }]) }, h('i', { class: 'c none' }, ''), h('span', {}, h('b', {}, ab ? T`Off (${absentName[ab][1]})` : 'Off')))),
     h('div', { class: 'row' }, btn(c?.l ? 'Unlock' : 'Lock', () => done([{ id: s.id, iso, l: c?.l ? 0 : 1 }]), '', { title: 'A locked day stays when the roster is made again' }), k ? btn('Cannot work this day', act(() => unable(i, d, k))) : null, lead ? btn(c?.c ? 'Not in charge' : 'Put in charge', () => { const mask = P.shifts[k - 1].mask, v = [{ id: s.id, iso, c: c?.c ? 0 : 1 }]; if (!c?.c) P.staff.forEach((o, j) => { const kk = P.x[j][PRE + d]; if (j !== i && kk && P.shifts[kk - 1].mask & mask && R.roster.cells[o.id]?.[iso]?.c) v.push({ id: o.id, iso, c: 0 }); }); done(v); }) : null),
     k ? [h('h3', {}, 'Who could take this shift instead?'), h('p', { class: 'sub' }, T`Best choice first. ${s.name} is then off.`), whoList(others, x => done([{ id: s.id, iso, s: 0, l: 0, c: 0 }, { id: x.id, iso, s: P.shifts[k - 1].id }]))] : null], { sub: niceDay(iso, true) });
 }
-const whoList = (list, pick) => { const ok = list.filter(x => x.ok), no = list.filter(x => !x.ok); return [ok.length ? h('ul', { class: 'who-l' }, ok.map(x => h('li', {}, h('button', { type: 'button', onclick: () => pick(x) }, h('span', { class: 'g' }, x.short), h('b', {}, x.name), h('small', {}, x.temp ? 'bank' : x.was ? ['now on ', badge(x.was)] : 'off'))))) : h('p', { class: 'note' }, 'Nobody can take it without breaking a rule. Consider bank staff or a swap.'), no.length ? h('details', {}, h('summary', {}, T`${no.length} cannot`), h('ul', { class: 'cannot' }, no.map(x => h('li', {}, h('b', {}, x.name), ' ', x.why)))) : null]; };
+// What the change would leave behind on that day: a part with too few people, or the words of Checks (no senior nurse, a skill missing)
+const HEADS = ['registered', 'red_flag', 'support'];
+const leavesNote = x => {
+  if (!x.leaves.length) return null; const name = o => R.P.parts[o.part].name, few = [...new Set(x.leaves.filter(o => HEADS.includes(o.rule)).map(name))], full = o => T`${name(o)}: ${o.short}`;
+  return h('small', { class: x.leaves.some(o => o.level === 'must') ? 'bad-t' : 'warn-t', title: x.leaves.map(full).join('\n') }, [few.length ? T`leaves ${few.map(tr).join(zh() ? '、' : ' and ')} short` : null, ...x.leaves.filter(o => !HEADS.includes(o.rule)).map(full)].filter(Boolean).join(zh() ? '；' : '; '));
+};
+const whoList = (list, pick) => { const ok = list.filter(x => x.ok), no = list.filter(x => !x.ok); return [ok.length ? h('ul', { class: 'who-l' }, ok.map(x => h('li', {}, h('button', { type: 'button', onclick: () => pick(x) }, h('span', { class: 'g' }, x.short), h('span', { class: 'nm' }, h('b', {}, x.name), leavesNote(x)), h('small', {}, x.temp ? 'bank' : x.was ? ['now on ', badge(x.was)] : 'off'))))) : h('p', { class: 'note' }, 'Nobody can take it without breaking a rule. Consider bank staff or a swap.'), no.length ? h('details', {}, h('summary', {}, T`${no.length} cannot`), h('ul', { class: 'cannot' }, no.map(x => h('li', {}, h('b', {}, x.name), ' ', x.why)))) : null]; };
 function periodPanel(d, part, want) {
   const P = R.P, { j, name } = P.parts[part], iso = toIso(P.start + d), c = partCoverage(P)[d][part], lead = inCharge(P, d, j), on = order(P).filter(i => { const k = P.x[i][PRE + d]; return k && P.shifts[k - 1].mask >> j & 1; });
   const issues = R.issues.filter(x => x.date === iso && x.part === part), shifts = P.shifts.map((s, n) => [s, n + 1]).filter(([s]) => s.active && s.mask >> j & 1), box = h('div'); let k = want || (shifts.find(([s]) => s.long || s.night) || shifts[0])?.[1];

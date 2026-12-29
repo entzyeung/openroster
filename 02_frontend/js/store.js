@@ -22,6 +22,7 @@ export async function save(table, id, body) {
   if (at >= 0) list[at] = row; else list.push(row);
   if (table === 'staff') list.sort((a, b) => a.name.localeCompare(b.name));
   if (table === 'requests') list.sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
+  if (table === 'special_days') list.sort((a, b) => (a.date < b.date ? -1 : 1));      // the page shows only the next ones, so a new day at the end was not seen
   return row;
 }
 export async function remove(table, id) {

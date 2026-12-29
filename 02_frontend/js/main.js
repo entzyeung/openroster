@@ -1,6 +1,7 @@
 import { S, call, fresh, load } from './store.js';
 import { act, btn, closeLayer, h, toast } from './ui.js';
 import { rosterView, leaveRoster } from './views/roster.js';
+import { coverView } from './views/cover.js';
 import { requestsView } from './views/requests.js';
 import { staffView } from './views/staff.js';
 import { pairsView } from './views/pairs.js';
@@ -13,7 +14,7 @@ import { accountPanel, firstPassword, setupPage } from './views/account.js';
 import { keyOf } from './password.js';
 import { setLang, zh } from './i18n.js';
 
-const TABS = [['roster', 'Roster', rosterView], ['requests', 'Leave and requests', requestsView], ['staff', 'Staff', staffView], ['pairs', 'Who works with whom', pairsView], ['rules', 'Ward rules', rulesView], ['fair', 'Fair shares', fairView], ['backup', 'Backup', backupView], ['guide', 'How to use', guideView]];
+const TABS = [['roster', 'Roster', rosterView], ['cover', 'Find cover', coverView], ['requests', 'Leave and requests', requestsView], ['staff', 'Staff', staffView], ['pairs', 'Who works with whom', pairsView], ['rules', 'Ward rules', rulesView], ['fair', 'Fair shares', fairView], ['backup', 'Backup', backupView], ['guide', 'How to use', guideView]];
 const tabs = () => (S.data.account.admin ? [...TABS, ['accounts', 'Accounts', accountsView]] : TABS);
 const app = document.getElementById('app');
 const tabNow = () => { const t = location.hash.slice(1).split('/')[0]; return tabs().find(x => x[0] === t) || TABS[0]; };

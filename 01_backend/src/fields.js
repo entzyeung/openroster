@@ -34,7 +34,7 @@ export const TABLES = {
     nights: ['Nights', oneOf('yes', 'no', 'only')], weekends: ['Weekends', bool], days_off: ['Days never worked', listOf(x => Number.isInteger(x) && x >= 0 && x <= 6)],
     blocked_shifts: ['Shifts never worked', idList], prefers: ['Prefers', oneOf('none', 'days', 'nights')], likes: ['Likes', oneOf('any', 'long', 'short')],
     max_in_a_row: ['Most shifts in a row', (v, n) => (v == null || v === '' ? null : int(1, 7)(v, n))], skills: ['Skills', idList],
-    leave_hours: ['Leave for the year', num(0, 1000)], leave_carried: ['Leave carried over', num(-500, 500)], leave_used_before: ['Leave already taken', num(0, 1000)],
+    leave_hours: ['Leave for the year', num(0, 1000)], leave_carried: ['Leave carried over', num(-500, 500)], leave_used_before: ['Leave already taken', num(0, 1000)], leave_as_of: ['Day the leave was written down', date()],
     hours_balance: ['Hours balance', num(-500, 500)], note: ['Note', text(400, false, true)], active: ['On the ward', bool],
   },
   requests: {

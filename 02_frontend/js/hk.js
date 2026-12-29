@@ -7,6 +7,7 @@ export const HK = {
   'Bank or agency': ['Relief or agency', '替更或中介'], 'Bank or agency, at most': ['Relief or agency, at most', '替更或中介，最多'], 'bank': ['relief', '替更'],
   'Bank staff are only used when a shift would fall below its minimum.': ['Relief staff are only used when a shift would fall below its minimum.', '只有在人手會低於最低要求時，才會用替更員工。'],
   'Nobody can take it without breaking a rule. Consider bank staff or a swap.': ['Nobody can take it without breaking a rule. Consider relief staff or a swap.', '沒有人能在不違規下頂更。可考慮替更員工或調更。'],
+  'Nothing fits the rules, even when two colleagues move. Consider bank staff.': ['Nothing fits the rules, even when two colleagues move. Consider relief staff.', '即使調動兩位同事，仍沒有符合規則的方法。可考慮替更員工。'],
   '{0} bank staff together (limit {1})': ['{0} relief staff together (limit {1})', '有 {0} 名替更員工同更（上限 {1}）'],
   'Registered nurses': ['Nurses', '護士'], 'Registered': ['Nurses', '護士'], 'registered': ['nurse', '護士'], 'registered nurses': ['nurses', '護士'], 'Registered nurse': ['Nurse (RN or EN)', '護士（註冊或登記）'],
   'Registered {0} (minimum {1}, ideal {2}). Support {3} (minimum {4}, ideal {5}).': ['Nurses {0} (minimum {1}, ideal {2}). Support {3} (minimum {4}, ideal {5}).', '護士 {0} 名（最少 {1}，理想 {2}）。支援人員 {3} 名（最少 {4}，理想 {5}）。'],

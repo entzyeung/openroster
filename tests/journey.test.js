@@ -34,6 +34,20 @@ test('a rule break shows at once, and handing a shift over works', async () => {
   await cell(sid, next).focus(); await p.keyboard.press('e'); await p.waitForSelector('.issues >> text=less than 11 hours of rest'); assert.ok(await cell(sid, next).evaluate(e => e.classList.contains('wrong'))); await p.click('text=Undo'); await p.waitForSelector('text=Safe to publish');
   await cell(sid, last).click(); const first = p.locator('.who-l button').first(); const name = await first.locator('b').textContent(); await first.click(); await closed(); assert.equal(await cell(sid, last).textContent(), ''); assert.ok(name); await p.click('text=Undo'); await p.waitForSelector('text=Safe to publish');
 });
+test('the list of who could take a shift warns before a change that leaves another shift short', async () => {
+  // Rosters differ from run to run: look at the people until somebody's list has both kinds
+  const cells = Object.entries(r.cells).filter(([id]) => +id > 1 && +id < 16).flatMap(([id, row]) => Object.keys(row).filter(k => row[k].s).slice(0, 4).map(k => [id, k])), notes = p.locator('.who-l li:has(.nm small)'); let seen = false;
+  for (const [id, k] of cells) {
+    await cell(id, k).click(); await p.waitForSelector('.drawer .opts'); const all = await p.locator('.who-l li').evaluateAll(l => l.map(e => e.querySelector('.nm small')?.textContent || ''));
+    if (all[0] === '' && all.some(Boolean)) {
+      assert.equal(all.findIndex(Boolean), all.filter(s => !s).length, 'people without a warning come first'); assert.ok(all.filter(Boolean).every(s => /^leaves .+ short|: .*(short|in charge|together|not enough|nobody)/.test(s)), all.join(' | '));
+      await notes.first().locator('button').click(); await closed(); await p.waitForSelector('.verdict:not(.ok-t)'); await p.click('text=Undo'); await p.waitForSelector('text=Safe to publish');
+      await cell(id, k).click(); await p.locator('.who-l button').first().click(); await closed(); await p.waitForSelector('text=Safe to publish'); await p.click('text=Undo'); await p.waitForSelector('text=Safe to publish'); seen = true; break;
+    }
+    await p.keyboard.press('Escape'); await closed();
+  }
+  assert.ok(seen, 'no list with both kinds of people');
+});
 test('lock a day, make it again, the lock holds', async () => {
   const [sid, row] = Object.entries(r.cells).find(([id]) => +id === 8), d = Object.keys(row)[0], code = await cell(sid, d).textContent(); await cell(sid, d).focus(); await p.keyboard.press(' '); await p.waitForFunction(c => document.querySelector(`[data-cell="${c}"]`).classList.contains('lock'), `${sid}|${d}`); await p.click('text=Make it again'); await p.locator('.dialog').getByRole('button', { name: 'Make it again' }).click(); await p.waitForSelector('text=Making the roster'); await closed(); assert.equal(await cell(sid, d).textContent(), code);
 });
@@ -51,5 +65,13 @@ test('a lost connection is shown and the change is kept', async () => {
 });
 test('the next roster follows on, and rest is kept across the join', async () => {
   await p.click('text=New roster'); await p.waitForSelector('text=Who is working?'); assert.equal(await p.locator('input[type=date]').first().inputValue(), new Date(Date.parse(r.start_date) + 14 * 864e5).toISOString().slice(0, 10)); await p.getByLabel('1 week').check(); await p.click('text=Make the roster'); await p.waitForSelector('.dialog'); await closed(); await p.waitForSelector('.grid'); assert.equal(await p.locator('.issues summary:has-text("Breaks a rule")').count(), 0); await saved();
+});
+test('leave numbers of the old year stop counting when the new leave year starts', async () => {
+  const id = 8, person = async () => (await api('bootstrap')).staff.find(s => s.id === id), row = () => p.locator('tr', { has: p.getByRole('button', { name: who.name, exact: true }) }).locator('td').nth(5).innerText(), who = await person();
+  const on = async day => { await p.clock.setFixedTime(new Date(day + 'T12:00:00')); await p.reload(); await p.waitForSelector('nav'); await tab('staff'); }, open = () => p.getByRole('button', { name: who.name, exact: true }).click(), box = n => p.locator('.drawer').getByLabel(n), store = async () => { await p.locator('.drawer').getByRole('button', { name: 'Save' }).click(); await closed(); };
+  await on('2027-03-31'); const full = parseFloat(await row()); assert.ok(full > 50, 'a permanent nurse with leave'); await open(); await box('Carried over from last year').fill('7.5'); await box('Taken this year before using this app').fill('30'); await p.waitForSelector('.drawer :text("Counts until 31 Mar 2027")'); await store(); assert.equal(parseFloat(await row()), full - 22.5); assert.equal((await person()).leave_as_of, '2027-03-31');
+  await on('2027-04-01'); assert.equal(parseFloat(await row()), who.leave_hours, 'only the new allowance'); await open(); for (const n of ['Carried over from last year', 'Taken this year before using this app']) assert.equal(await box(n).inputValue(), '0'); await p.waitForSelector('.drawer :text("Counts until 31 Mar 2028")');
+  await box('Note').fill('hello'); await store(); let s = await person(); assert.deepEqual([s.note, s.leave_carried, s.leave_used_before, s.leave_as_of], ['hello', 7.5, 30, '2027-03-31'], 'another change leaves the old numbers alone');
+  await open(); await box('Carried over from last year').fill('12'); await store(); s = await person(); assert.deepEqual([s.leave_carried, s.leave_used_before, s.leave_as_of], [12, 0, '2027-04-01']); assert.equal(parseFloat(await row()), who.leave_hours + 12);
 });
 test('no errors in the browser along the way', () => assert.deepEqual(errors.filter(e => !/ERR_INTERNET_DISCONNECTED/.test(e)), []));
