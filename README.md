@@ -19,6 +19,7 @@ In English and Traditional Chinese. **It currently supports the UK and Hong Kong
 - **Who works with whom:** people who should not share a shift, or a new starter with their mentor
 - **Fair shares:** nights, weekends and public holidays even out from one roster to the next
 - **Sick calls:** who can cover without breaking a rule, best choice first
+- **Last-minute changes:** the **Find cover** page keeps your roster as it is and looks for the smallest change. First someone who is off, then one colleague who moves a shift, then two. Nothing changes until you choose. It also works with a roster from Excel, saved as CSV
 
 Grades, shifts, hours, leave and holidays start with common UK or Hong Kong values. Check them against your own hospital's rules; every one can be changed in the app.
 
